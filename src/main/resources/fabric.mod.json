@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "fakespawner",
+  "version": "1.0.0",
+  "name": "FakeSpawner",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "vn.an.fakespawner.FakeSpawnerClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*"
+  }
+}

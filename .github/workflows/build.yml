@@ -18,11 +18,19 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Download Fabric Template Gradle Wrapper
+        run: |
+          git clone --depth 1 https://github.com/FabricMC/fabric-example-mod.git /tmp/template
+          cp -r /tmp/template/gradle .
+          cp /tmp/template/gradlew .
+          cp /tmp/template/gradlew.bat .
+          cp /tmp/template/build.gradle .
+          cp /tmp/template/gradle.properties .
+          cp /tmp/template/settings.gradle .
+          chmod +x gradlew
 
       - name: Build with Gradle
-        run: ./gradlew build
+        run: ./gradlew build --no-daemon
 
       - name: Upload Jar
         uses: actions/upload-artifact@v4
