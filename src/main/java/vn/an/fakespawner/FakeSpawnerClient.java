@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
@@ -23,7 +24,7 @@ public class FakeSpawnerClient implements ClientModInitializer {
                 "key.fakespawner.open",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "FakeSpawner"
+                KeyBinding.Category.create(Identifier.of("fakespawner", "main"))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
