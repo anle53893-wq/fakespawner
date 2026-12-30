@@ -33,7 +33,7 @@ public class FakeSpawnerClient implements ClientModInitializer {
         });
 
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
-            if (!world.isClient) return ActionResult.PASS;
+            if (!world.isClient()) return ActionResult.PASS;
             ItemStack stack = player.getStackInHand(hand);
             if (stack.getName().getString().contains("Lồng triệu hồi")) {
                 BlockPos placePos = hitResult.getBlockPos().offset(hitResult.getSide());
