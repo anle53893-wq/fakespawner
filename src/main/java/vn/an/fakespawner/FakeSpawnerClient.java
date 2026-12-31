@@ -55,7 +55,6 @@ public class FakeSpawnerClient implements ClientModInitializer {
             CATEGORY
         ));
 
-        // Chuột phải vào spawner -> mở GUI "3 Skeleton"
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (world.isClient() && world.getBlockState(hitResult.getBlockPos()).isOf(Blocks.SPAWNER)) {
                 FakeSpawnerGui.open(MinecraftClient.getInstance(), STACK_COUNT);
@@ -64,7 +63,6 @@ public class FakeSpawnerClient implements ClientModInitializer {
             return ActionResult.PASS;
         });
 
-        // Đập spawner -> hiện actionbar "Bạn đã đập 3 Lồng triệu hồi Skeleton. Còn lại: (0)"
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
             if (world.isClient() && world.getBlockState(pos).isOf(Blocks.SPAWNER)) {
                 player.sendMessage(
@@ -100,7 +98,6 @@ public class FakeSpawnerClient implements ClientModInitializer {
         });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Tự động spawn Arrow & Bone ảo mỗi 5 - 15 giây ngay cả khi chưa mở GUI
             FakeSpawnerGui.tickVirtualSpawner();
 
             while (OPEN_GUI_KEY.wasPressed()) {

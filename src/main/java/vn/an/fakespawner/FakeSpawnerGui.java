@@ -26,11 +26,11 @@ public class FakeSpawnerGui extends GenericContainerScreen {
     private static final int MAX_STORAGE = 9000;
     private static final int MAX_EXP = 9000;
 
-    // Kho ảo lưu chung trên client để tự cộng Arrow & Bone mỗi 5-15 giây
     public static int storedArrows = 3;
     public static int storedBones = 3;
     public static int storedExp = 20;
     public static long nextSpawnTimeMs = System.currentTimeMillis() + (5000 + RANDOM.nextInt(10001));
+    public static FakeSpawnerGui activeInstance = null;
 
     private int currentPage = 1;
     private final int stackCount;
@@ -46,7 +46,7 @@ public class FakeSpawnerGui extends GenericContainerScreen {
         if (now >= nextSpawnTimeMs) {
             int total = storedArrows + storedBones;
             if (total < MAX_STORAGE) {
-                int dropCount = 6 + RANDOM.nextInt(7); // 6 - 12 item mỗi lần
+                int dropCount = 6 + RANDOM.nextInt(7);
                 int addArrows = RANDOM.nextInt(dropCount + 1);
                 int addBones = dropCount - addArrows;
 
@@ -59,11 +59,13 @@ public class FakeSpawnerGui extends GenericContainerScreen {
                 storedBones += addBones;
             }
             if (storedExp < MAX_EXP) {
-                int expDrop = 3 + RANDOM.nextInt(13); // 3 - 15 exp mỗi lần
+                int expDrop = 3 + RANDOM.nextInt(13);
                 storedExp = Math.min(MAX_EXP, storedExp + expDrop);
             }
-            // Đặt lịch lần spawn tiếp theo: 5 - 15 giây
             nextSpawnTimeMs = now + (5000 + RANDOM.nextInt(10001));
+            if (activeInstance != null) {
+                activeInstance.refreshGui();
+            }
         }
     }
 
@@ -72,7 +74,17 @@ public class FakeSpawnerGui extends GenericContainerScreen {
         SimpleInventory inv = new SimpleInventory(54);
         GenericContainerScreenHandler handler = GenericContainerScreenHandler.createGeneric9x6(0, client.player.getInventory(), inv);
         Text title = Text.literal(stackCount + " Skeleton");
-        client.setScreen(new FakeSpawnerGui(handler, client.player.getInventory(), title, stackCount));
+        FakeSpawnerGui screen = new FakeSpawnerGui(handler, client.player.getInventory(), title, stackCount);
+        activeInstance = screen;
+        client.setScreen(screen);
+    }
+
+    @Override
+    public void removed() {
+        super.removed();
+        if (activeInstance == this) {
+            activeInstance = null;
+        }
     }
 
     private Text styled(String s, Formatting color) {
@@ -109,13 +121,12 @@ public class FakeSpawnerGui extends GenericContainerScreen {
         return list;
     }
 
-    private void refreshGui() {
+    public void refreshGui() {
         var inv = this.handler.getInventory();
         for (int i = 0; i < 54; i++) {
             inv.setStack(i, ItemStack.EMPTY);
         }
 
-        // Đổ Arrow & Bone ảo vào 45 ô trên (0..44) theo trang hiện tại
         List<ItemStack> allStacks = buildVirtualStacks();
         int start = (currentPage - 1) * ITEMS_PER_PAGE;
         for (int i = 0; i < ITEMS_PER_PAGE; i++) {
@@ -127,7 +138,6 @@ public class FakeSpawnerGui extends GenericContainerScreen {
 
         int totalItems = storedArrows + storedBones;
 
-        // Slot 45: TRANG TRƯỚC (1) - Arrow
         inv.setStack(45, makeItem(
             Items.ARROW,
             Text.empty()
@@ -136,10 +146,8 @@ public class FakeSpawnerGui extends GenericContainerScreen {
             List.of(styled("BẤM VÀO ĐỂ QUAY VỀ TRANG TRƯỚC", Formatting.WHITE))
         ));
 
-        // Slot 46: Gray Stained Glass Pane
         inv.setStack(46, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" "), List.of()));
 
-        // Slot 47: NHẬN EXP - Experience Bottle
         inv.setStack(47, makeItem(
             Items.EXPERIENCE_BOTTLE,
             styled("NHẬN EXP", Formatting.GREEN),
@@ -151,14 +159,12 @@ public class FakeSpawnerGui extends GenericContainerScreen {
             )
         ));
 
-        // Slot 48: LẤY TẤT CẢ - Bundle
         inv.setStack(48, makeItem(
             Items.BUNDLE,
             styled("LẤY TẤT CẢ", Formatting.GREEN),
             List.of(styled("LẤY TẤT CẢ ITEM VỀ KHO ĐỒ CỦA BẠN", Formatting.WHITE))
         ));
 
-        // Slot 49: THÔNG TIN - Spawner
         inv.setStack(49, makeItem(
             Items.SPAWNER,
             styled("THÔNG TIN", Formatting.GREEN),
@@ -181,24 +187,20 @@ public class FakeSpawnerGui extends GenericContainerScreen {
             )
         ));
 
-        // Slot 50: BÁN TẤT CẢ - Emerald
         inv.setStack(50, makeItem(
             Items.EMERALD,
             styled("BÁN TẤT CẢ", Formatting.GREEN),
             List.of(styled("BÁN TẤT CẢ ITEM TRONG KHO", Formatting.WHITE))
         ));
 
-        // Slot 51: Gray Stained Glass Pane
         inv.setStack(51, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" "), List.of()));
 
-        // Slot 52: VỨT HẾT RA ĐẤT - Dropper
         inv.setStack(52, makeItem(
             Items.DROPPER,
             styled("VỨT HẾT RA ĐẤT", Formatting.GREEN),
             List.of(styled("BẤM VÀO ĐỂ VỨT HẾT ITEM RA ĐẤT", Formatting.WHITE))
         ));
 
-        // Slot 53: TRANG TIẾP THEO (1) - Arrow
         inv.setStack(53, makeItem(
             Items.ARROW,
             Text.empty()
@@ -206,13 +208,6 @@ public class FakeSpawnerGui extends GenericContainerScreen {
                 .append(styled("(" + currentPage + ")", Formatting.WHITE)),
             List.of(styled("BẤM VÀO ĐỂ TỚI TRANG TIẾP THEO", Formatting.WHITE))
         ));
-    }
-
-    @Override
-    protected void handledScreenTick() {
-        super.handledScreenTick();
-        // Cập nhật trực tiếp số Arrow/Bone nếu đang mở GUI
-        refreshGui();
     }
 
     @Override
