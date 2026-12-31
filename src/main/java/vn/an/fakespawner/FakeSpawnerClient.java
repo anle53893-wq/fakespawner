@@ -42,17 +42,10 @@ public class FakeSpawnerClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         OPEN_GUI_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.fakespawner.open_gui",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_UNKNOWN,
-            CATEGORY
+            "key.fakespawner.open_gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY
         ));
-
         GIVE_SPAWNER_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-            "key.fakespawner.give_spawner",
-            InputUtil.Type.KEYSYM,
-            GLFW.GLFW_KEY_UNKNOWN,
-            CATEGORY
+            "key.fakespawner.give_spawner", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY
         ));
 
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
@@ -66,11 +59,9 @@ public class FakeSpawnerClient implements ClientModInitializer {
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
             if (world.isClient() && world.getBlockState(pos).isOf(Blocks.SPAWNER)) {
                 player.sendMessage(
-                    Text.literal("Bạn đã đập ")
-                        .setStyle(Style.EMPTY.withColor(Formatting.RED))
-                        .append(Text.literal(String.valueOf(STACK_COUNT)).setStyle(Style.EMPTY.withColor(Formatting.GOLD)))
-                        .append(Text.literal(" Lồng triệu hồi Skeleton. Còn lại: ").setStyle(Style.EMPTY.withColor(Formatting.RED)))
-                        .append(Text.literal("(0)").setStyle(Style.EMPTY.withColor(Formatting.DARK_GRAY))),
+                    Text.literal("Bạn đã đập ").formatted(Formatting.RED)
+                        .append(Text.literal(String.valueOf(STACK_COUNT)).formatted(Formatting.GOLD))
+                        .append(Text.literal(" Lồng triệu hồi Skeleton. Còn lại: (0)").formatted(Formatting.RED)),
                     true
                 );
             }
@@ -81,17 +72,10 @@ public class FakeSpawnerClient implements ClientModInitializer {
             if (stack.isOf(Items.SPAWNER)) {
                 Text customName = stack.get(DataComponentTypes.CUSTOM_NAME);
                 if (customName != null && customName.getString().contains("Lồng triệu hồi")) {
-                    boolean hasLore = lines.stream()
-                        .anyMatch(l -> l.getString().contains("Interact with Spawn Egg"));
+                    boolean hasLore = lines.stream().anyMatch(l -> l.getString().contains("Interact with Spawn Egg"));
                     if (!hasLore) {
-                        lines.add(
-                            Text.literal("Interact with Spawn Egg: ")
-                                .setStyle(Style.EMPTY.withItalic(false).withColor(Formatting.GRAY))
-                        );
-                        lines.add(
-                            Text.literal("Sets Mob Type")
-                                .setStyle(Style.EMPTY.withItalic(false).withColor(Formatting.BLUE))
-                        );
+                        lines.add(Text.literal("Interact with Spawn Egg: ").setStyle(Style.EMPTY.withItalic(false).withColor(Formatting.GRAY)));
+                        lines.add(Text.literal("Sets Mob Type").setStyle(Style.EMPTY.withItalic(false).withColor(Formatting.BLUE)));
                     }
                 }
             }
@@ -99,20 +83,12 @@ public class FakeSpawnerClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             FakeSpawnerGui.tickVirtualSpawner();
-
             while (OPEN_GUI_KEY.wasPressed()) {
-                if (client.player != null) {
-                    FakeSpawnerGui.open(client, STACK_COUNT);
-                }
+                if (client.player != null) FakeSpawnerGui.open(client, STACK_COUNT);
             }
             while (GIVE_SPAWNER_KEY.wasPressed()) {
                 if (client.player != null) {
                     client.player.getInventory().insertStack(createDisplaySpawner(STACK_COUNT));
-                    client.player.sendMessage(
-                        Text.literal("Lồng triệu hồi Skeleton")
-                            .setStyle(Style.EMPTY.withColor(Formatting.LIGHT_PURPLE)),
-                        true
-                    );
                 }
             }
         });

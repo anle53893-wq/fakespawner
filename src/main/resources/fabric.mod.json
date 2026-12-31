@@ -3,7 +3,7 @@
   "id": "fakespawner",
   "version": "${version}",
   "name": "FakeSpawner",
-  "description": "Mô phỏng Lồng triệu hồi Skeleton & GUI 3 Skeleton (tự sinh Arrow + Bone ảo) cho Fabric 1.21.11",
+  "description": "Mo phong Long trieu hoi Skeleton & GUI 3 Skeleton cho Fabric 1.21.11",
   "authors": [
     "An"
   ],
