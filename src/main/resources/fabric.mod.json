@@ -1,16 +1,26 @@
 {
   "schemaVersion": 1,
   "id": "fakespawner",
-  "version": "1.0.0",
+  "version": "${version}",
   "name": "FakeSpawner",
+  "description": "Mô phỏng 100% Lồng triệu hồi Skeleton & GUI 3 Skeleton (tự sinh Arrow + Bone ảo) như KingSMP cho Fabric 1.21.11",
+  "authors": [
+    "An"
+  ],
+  "license": "MIT",
   "environment": "client",
   "entrypoints": {
     "client": [
       "vn.an.fakespawner.FakeSpawnerClient"
     ]
   },
+  "mixins": [
+    "fakespawner.mixins.json"
+  ],
   "depends": {
-    "fabricloader": ">=0.16.0",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
