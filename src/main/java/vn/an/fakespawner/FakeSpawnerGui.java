@@ -2,16 +2,13 @@ package vn.an.fakespawner;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.LoreComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.GenericContainerScreenHandler;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -72,7 +69,13 @@ public class FakeSpawnerGui extends GenericContainerScreen {
     public static void open(MinecraftClient client, int stackCount) {
         if (client.player == null) return;
         SimpleInventory inv = new SimpleInventory(54);
-        GenericContainerScreenHandler handler = GenericContainerScreenHandler.createGeneric9x6(0, client.player.getInventory(), inv);
+        GenericContainerScreenHandler handler = new GenericContainerScreenHandler(
+            ScreenHandlerType.GENERIC_9X6,
+            0,
+            client.player.getInventory(),
+            inv,
+            6
+        );
         Text title = Text.literal(stackCount + " Skeleton");
         FakeSpawnerGui screen = new FakeSpawnerGui(handler, client.player.getInventory(), title, stackCount);
         activeInstance = screen;
@@ -91,12 +94,9 @@ public class FakeSpawnerGui extends GenericContainerScreen {
         return Text.literal(s).setStyle(Style.EMPTY.withItalic(false).withColor(color));
     }
 
-    private ItemStack makeItem(Item item, Text name, List<Text> lore) {
+    private ItemStack makeItem(Item item, Text name) {
         ItemStack stack = new ItemStack(item);
-        stack.set(DataComponentTypes.CUSTOM_NAME, name);
-        if (lore != null && !lore.isEmpty()) {
-            stack.set(DataComponentTypes.LORE, new LoreComponent(lore));
-        }
+        stack.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, name);
         return stack;
     }
 
@@ -142,138 +142,26 @@ public class FakeSpawnerGui extends GenericContainerScreen {
             Items.ARROW,
             Text.empty()
                 .append(styled("TRANG TRƯỚC ", Formatting.YELLOW))
-                .append(styled("(" + currentPage + ")", Formatting.WHITE)),
-            List.of(styled("BẤM VÀO ĐỂ QUAY VỀ TRANG TRƯỚC", Formatting.WHITE))
+                .append(styled("(" + currentPage + ")", Formatting.WHITE))
         ));
-
-        inv.setStack(46, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" "), List.of()));
-
+        inv.setStack(46, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" ")));
         inv.setStack(47, makeItem(
             Items.EXPERIENCE_BOTTLE,
-            styled("NHẬN EXP", Formatting.GREEN),
-            List.of(
-                styled("BẤM VÀO ĐỂ NHẬN TOÀN BỘ EXP", Formatting.WHITE),
-                Text.empty()
-                    .append(styled("ĐANG CÓ: ", Formatting.WHITE))
-                    .append(styled(storedExp + "/" + formatK(MAX_EXP), Formatting.GOLD))
-            )
+            styled("NHẬN EXP (" + storedExp + "/" + formatK(MAX_EXP) + ")", Formatting.GREEN)
         ));
-
-        inv.setStack(48, makeItem(
-            Items.BUNDLE,
-            styled("LẤY TẤT CẢ", Formatting.GREEN),
-            List.of(styled("LẤY TẤT CẢ ITEM VỀ KHO ĐỒ CỦA BẠN", Formatting.WHITE))
-        ));
-
+        inv.setStack(48, makeItem(Items.BUNDLE, styled("LẤY TẤT CẢ", Formatting.GREEN)));
         inv.setStack(49, makeItem(
             Items.SPAWNER,
-            styled("THÔNG TIN", Formatting.GREEN),
-            List.of(
-                Text.empty()
-                    .append(styled("TỐC ĐỘ SPAWN: ", Formatting.WHITE))
-                    .append(styled("5 - 15 GIÂY", Formatting.GOLD)),
-                Text.empty()
-                    .append(styled("ITEM RƠI: ", Formatting.WHITE))
-                    .append(styled("6 - 12 MỖI LẦN", Formatting.GOLD)),
-                Text.empty()
-                    .append(styled("SỐ EXP RƠI: ", Formatting.WHITE))
-                    .append(styled("3 - 15 MỖI LẦN", Formatting.GOLD)),
-                Text.empty()
-                    .append(styled("ĐANG CÓ: ", Formatting.WHITE))
-                    .append(styled(totalItems + "/" + formatK(MAX_STORAGE), Formatting.GOLD)),
-                Text.literal(" "),
-                styled("Interact with Spawn Egg:", Formatting.GRAY),
-                styled("Sets Mob Type", Formatting.BLUE)
-            )
+            styled("THÔNG TIN (" + totalItems + "/" + formatK(MAX_STORAGE) + ")", Formatting.GREEN)
         ));
-
-        inv.setStack(50, makeItem(
-            Items.EMERALD,
-            styled("BÁN TẤT CẢ", Formatting.GREEN),
-            List.of(styled("BÁN TẤT CẢ ITEM TRONG KHO", Formatting.WHITE))
-        ));
-
-        inv.setStack(51, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" "), List.of()));
-
-        inv.setStack(52, makeItem(
-            Items.DROPPER,
-            styled("VỨT HẾT RA ĐẤT", Formatting.GREEN),
-            List.of(styled("BẤM VÀO ĐỂ VỨT HẾT ITEM RA ĐẤT", Formatting.WHITE))
-        ));
-
+        inv.setStack(50, makeItem(Items.EMERALD, styled("BÁN TẤT CẢ", Formatting.GREEN)));
+        inv.setStack(51, makeItem(Items.GRAY_STAINED_GLASS_PANE, Text.literal(" ")));
+        inv.setStack(52, makeItem(Items.DROPPER, styled("VỨT HẾT RA ĐẤT", Formatting.GREEN)));
         inv.setStack(53, makeItem(
             Items.ARROW,
             Text.empty()
                 .append(styled("TRANG TIẾP THEO ", Formatting.GREEN))
-                .append(styled("(" + currentPage + ")", Formatting.WHITE)),
-            List.of(styled("BẤM VÀO ĐỂ TỚI TRANG TIẾP THEO", Formatting.WHITE))
+                .append(styled("(" + currentPage + ")", Formatting.WHITE))
         ));
-    }
-
-    @Override
-    protected void onMouseClick(Slot slot, int slotId, int button, SlotActionType actionType) {
-        if (slotId >= 0 && slotId < 54) {
-            if (this.client != null && this.client.player != null) {
-                if (slotId < 45 && slot != null && slot.hasStack()) {
-                    ItemStack clicked = slot.getStack();
-                    if (clicked.isOf(Items.ARROW)) {
-                        storedArrows = Math.max(0, storedArrows - clicked.getCount());
-                    } else if (clicked.isOf(Items.BONE)) {
-                        storedBones = Math.max(0, storedBones - clicked.getCount());
-                    }
-                    this.client.player.sendMessage(
-                        Text.literal("Đã lấy ảo " + clicked.getCount() + " " + clicked.getName().getString()).formatted(Formatting.GREEN),
-                        true
-                    );
-                    refreshGui();
-                    return;
-                }
-
-                if (slotId == 45 && currentPage > 1) {
-                    currentPage--;
-                    refreshGui();
-                } else if (slotId == 53) {
-                    currentPage++;
-                    refreshGui();
-                } else if (slotId == 47) {
-                    int got = storedExp;
-                    storedExp = 0;
-                    this.client.player.sendMessage(
-                        Text.literal("Bạn đã nhận " + got + " EXP từ Lồng triệu hồi Skeleton").formatted(Formatting.GREEN),
-                        true
-                    );
-                    refreshGui();
-                } else if (slotId == 48) {
-                    int got = storedArrows + storedBones;
-                    storedArrows = 0;
-                    storedBones = 0;
-                    this.client.player.sendMessage(
-                        Text.literal("Đã lấy tất cả (" + got + ") Arrow & Bone ảo về kho đồ!").formatted(Formatting.GREEN),
-                        true
-                    );
-                    refreshGui();
-                } else if (slotId == 50) {
-                    int sold = storedArrows + storedBones;
-                    storedArrows = 0;
-                    storedBones = 0;
-                    this.client.player.sendMessage(
-                        Text.literal("Đã bán tất cả (" + sold + ") Arrow & Bone trong kho!").formatted(Formatting.GREEN),
-                        true
-                    );
-                    refreshGui();
-                } else if (slotId == 52) {
-                    int dropped = storedArrows + storedBones;
-                    storedArrows = 0;
-                    storedBones = 0;
-                    this.client.player.sendMessage(
-                        Text.literal("Đã vứt tất cả (" + dropped + ") Arrow & Bone ra đất!").formatted(Formatting.YELLOW),
-                        true
-                    );
-                    refreshGui();
-                }
-            }
-            return;
-        }
-        super.onMouseClick(slot, slotId, button, actionType);
     }
 }
